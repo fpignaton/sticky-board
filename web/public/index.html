@@ -8,5 +8,15 @@
   <link rel="stylesheet" href="style.css">
   <script type="module" src="js/main.js"></script>
 </head>
-<body></body>
+<body>
+  <template id="note-template">
+    <div class="note">
+      <div class="note-header">
+        <div class="note-handle"></div>
+        <button class="note-remove" title="Remove note">×</button>
+      </div>
+      <textarea class="note-text" placeholder="Write something"></textarea>
+    </div>
+  </template>
+</body>
 </html>

@@ -6,28 +6,17 @@ export interface NoteEvents {
   readonly removed: () => void;
 }
 
+const template = document.querySelector<HTMLTemplateElement>('#note-template')!;
+
 export class NoteView {
-  public readonly element = document.createElement('div');
-  private readonly handle = document.createElement('div');
-  private readonly removeButton = document.createElement('button');
-  private readonly textArea = document.createElement('textarea');
+  public readonly element = document.importNode(template.content, true).querySelector<HTMLElement>('.note')!;
+  private readonly handle = this.element.querySelector<HTMLElement>('.note-handle')!;
+  private readonly textArea = this.element.querySelector<HTMLTextAreaElement>('.note-text')!;
   private position: Position = { x: 0, y: 0 };
 
   public constructor(note: Note, private readonly events: NoteEvents) {
-    this.element.className = 'note';
-    this.handle.className = 'note-handle';
-    this.removeButton.className = 'note-remove';
-    this.removeButton.textContent = '×';
-    this.removeButton.title = 'Remove note';
-    this.textArea.className = 'note-text';
-    this.textArea.placeholder = 'Write something';
-    const header = document.createElement('div');
-    header.className = 'note-header';
-    header.append(this.handle, this.removeButton);
-    this.element.append(header, this.textArea);
-
     this.handle.addEventListener('pointerdown', press => this.startDrag(press));
-    this.removeButton.addEventListener('click', () => this.events.removed());
+    this.element.querySelector('.note-remove')!.addEventListener('click', () => this.events.removed());
     this.textArea.addEventListener('change', () => this.events.textEdited(this.textArea.value));
     this.render(note);
   }
@@ -47,14 +36,18 @@ export class NoteView {
       x: origin.x + event.clientX - press.clientX,
       y: origin.y + event.clientY - press.clientY,
     });
-    const drag = (event: PointerEvent): void => this.setPosition(getDraggedPosition(event));
-    const drop = (event: PointerEvent): void => {
-      this.handle.removeEventListener('pointermove', drag);
-      this.events.moved(getDraggedPosition(event));
-    };
+    const gesture = new AbortController();
+    const options = { signal: gesture.signal };
     this.handle.setPointerCapture(press.pointerId);
-    this.handle.addEventListener('pointermove', drag);
-    this.handle.addEventListener('pointerup', drop, { once: true });
+    this.handle.addEventListener('pointermove', event => this.setPosition(getDraggedPosition(event)), options);
+    this.handle.addEventListener('pointerup', event => {
+      gesture.abort();
+      this.events.moved(getDraggedPosition(event));
+    }, options);
+    this.handle.addEventListener('pointercancel', () => {
+      gesture.abort();
+      this.setPosition(origin);
+    }, options);
   }
 
   private setPosition(position: Position): void {
