@@ -6,6 +6,7 @@ A Java server that stores sticky notes and a plain TypeScript page that shows th
 
 - `./gradlew build`: compile the server and run its tests. It must pass before every commit.
 - `npm run build` in `web`: type-check and compile the board.
+- `npm run e2e` in `web`: play the two-window scenarios against a real server.
 
 ## How we work
 

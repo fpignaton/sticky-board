@@ -29,9 +29,12 @@ Notes live in memory, so they are gone when the server stops.
 
 - `./gradlew build` compiles the server and runs its tests.
 - `npm run watch` in `web` recompiles the board on every change. Restart the server to see it: the page is packaged with the server.
+- `npm run e2e` in `web` starts the server and plays the collaboration scenarios in two browser windows. The first time, run `npx playwright install chromium`.
+- `npm run e2e:show` does the same with the windows visible. Set `SLOW_MO=300` to slow it down enough to follow.
 
 ## Layout
 
 - `src/main/java/it/esteco/stickyboard`: the board and its notes, with no knowledge of the web.
 - `src/main/java/it/esteco/stickyboard/web`: the HTTP API and the server.
 - `web/src`: the board in the browser.
+- `web/e2e`: scenarios with two people on the same board.

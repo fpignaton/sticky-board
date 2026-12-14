@@ -22,3 +22,6 @@ jobs:
       - name: Type-check and build the board
         working-directory: web
         run: npm ci && npm run build
+      - name: Run the two-window scenarios
+        working-directory: web
+        run: npx playwright install --with-deps chromium && npm run e2e

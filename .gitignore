@@ -46,3 +46,6 @@ node_modules/
 web/public/js/
 
 .idea/
+
+test-results/
+playwright-report/
