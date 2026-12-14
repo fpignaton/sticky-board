@@ -14,10 +14,10 @@ public record NoteJson(String id, PositionJson position, String text) {
     }
 
     public static NoteJson from(Note note) {
-        return new NoteJson(note.id().value(), PositionJson.from(note.position()), note.text());
+        return new NoteJson(note.id().value(), PositionJson.from(note.position().value()), note.text().value());
     }
 
     public Note toNote() {
-        return new Note(new NoteId(id), position.toPosition(), text);
+        return Note.create(new NoteId(id), position.toPosition(), text);
     }
 }

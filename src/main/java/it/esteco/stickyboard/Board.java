@@ -22,11 +22,13 @@ public class Board {
     }
 
     public synchronized void move(NoteId id, Position position) {
-        notes.put(id, getNote(id).moveTo(position));
+        Note note = getNote(id);
+        notes.put(id, note.moveTo(note.position().version(), position).orElseThrow());
     }
 
     public synchronized void editText(NoteId id, String text) {
-        notes.put(id, getNote(id).withText(text));
+        Note note = getNote(id);
+        notes.put(id, note.withText(note.text().version(), text).orElseThrow());
     }
 
     public synchronized List<Note> getNotes() {

@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class BoardTest {
 
     private static final NoteId ID = new NoteId("note-1");
-    private static final Note NOTE = new Note(ID, new Position(10, 20), "buy milk");
+    private static final Note NOTE = Note.create(ID, new Position(10, 20), "buy milk");
 
     private final Board board = new Board();
 
@@ -28,7 +28,7 @@ class BoardTest {
 
     @Test
     void notesKeepTheOrderTheyWereAddedIn() {
-        Note second = new Note(new NoteId("note-2"), new Position(0, 0), "");
+        Note second = Note.create(new NoteId("note-2"), new Position(0, 0), "");
         board.add(NOTE);
         board.add(second);
 
@@ -48,7 +48,7 @@ class BoardTest {
 
         board.move(ID, new Position(300, 40));
 
-        assertEquals(List.of(new Note(ID, new Position(300, 40), "buy milk")), board.getNotes());
+        assertEquals(List.of(new Note(ID, new Versioned<>(new Position(300, 40), 1), Versioned.initial("buy milk"))), board.getNotes());
     }
 
     @Test
@@ -57,7 +57,7 @@ class BoardTest {
 
         board.editText(ID, "buy bread");
 
-        assertEquals(List.of(new Note(ID, new Position(10, 20), "buy bread")), board.getNotes());
+        assertEquals(List.of(new Note(ID, Versioned.initial(new Position(10, 20)), new Versioned<>("buy bread", 1))), board.getNotes());
     }
 
     @Test
