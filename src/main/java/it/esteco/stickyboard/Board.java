@@ -36,16 +36,8 @@ public class Board {
         }
     }
 
-    public synchronized void move(NoteId id, Position position) {
-        move(id, getNote(id).position().version(), position);
-    }
-
     public synchronized ChangeOutcome move(NoteId id, int baseVersion, Position position) {
         return change(id, note -> note.moveTo(baseVersion, position));
-    }
-
-    public synchronized void editText(NoteId id, String text) {
-        editText(id, getNote(id).text().version(), text);
     }
 
     public synchronized ChangeOutcome editText(NoteId id, int baseVersion, String text) {
@@ -71,13 +63,5 @@ public class Board {
 
     private void publish(BoardEvent event) {
         subscribers.forEach(subscriber -> subscriber.accept(event));
-    }
-
-    private Note getNote(NoteId id) {
-        Note note = notes.get(id);
-        if (note == null) {
-            throw new UnknownNoteException(id);
-        }
-        return note;
     }
 }

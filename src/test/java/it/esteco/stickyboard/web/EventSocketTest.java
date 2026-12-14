@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class EventSocketTest {
 
-    private static final NoteJson NOTE = new NoteJson("note-1", new PositionJson(10, 20), "buy milk");
+    private static final NewNoteJson NOTE = new NewNoteJson("note-1", new PositionJson(10, 20), "buy milk");
 
     private final Javalin app = new BoardServer(new Board()).createApp();
 
@@ -43,7 +43,7 @@ class EventSocketTest {
             BlockingQueue<String> received = connect(server.port());
             received.poll(5, TimeUnit.SECONDS);
 
-            client.put("/api/notes/note-1/text", new TextJson("buy bread"));
+            client.put("/api/notes/note-1/text", new TextEditJson(0, "buy bread"));
             client.delete("/api/notes/note-1");
 
             assertEquals(

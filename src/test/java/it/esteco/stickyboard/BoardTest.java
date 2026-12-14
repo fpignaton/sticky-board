@@ -46,36 +46,12 @@ class BoardTest {
     }
 
     @Test
-    void movingANoteChangesOnlyItsPosition() {
-        board.add(NOTE);
-
-        board.move(ID, new Position(300, 40));
-
-        assertEquals(List.of(new Note(ID, new Versioned<>(new Position(300, 40), 1), Versioned.initial("buy milk"))), board.getNotes());
-    }
-
-    @Test
-    void editingANoteChangesOnlyItsText() {
-        board.add(NOTE);
-
-        board.editText(ID, "buy bread");
-
-        assertEquals(List.of(new Note(ID, Versioned.initial(new Position(10, 20)), new Versioned<>("buy bread", 1))), board.getNotes());
-    }
-
-    @Test
     void aRemovedNoteIsNoLongerOnTheBoard() {
         board.add(NOTE);
 
         board.remove(ID);
 
         assertEquals(List.of(), board.getNotes());
-    }
-
-    @Test
-    void changingANoteThatIsNotOnTheBoardIsRefused() {
-        assertThrows(UnknownNoteException.class, () -> board.move(ID, new Position(0, 0)));
-        assertThrows(UnknownNoteException.class, () -> board.editText(ID, "anything"));
     }
 
     @Test

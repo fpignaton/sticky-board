@@ -5,11 +5,18 @@ import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
 import io.javalin.http.staticfiles.Location;
 import it.esteco.stickyboard.Board;
+import it.esteco.stickyboard.ChangeOutcome;
 import it.esteco.stickyboard.DuplicateNoteException;
 import it.esteco.stickyboard.NoteId;
-import it.esteco.stickyboard.UnknownNoteException;
+
+import java.util.Map;
 
 public class BoardServer {
+
+    private static final Map<ChangeOutcome, HttpStatus> STATUS_BY_OUTCOME = Map.of(
+            ChangeOutcome.ACCEPTED, HttpStatus.OK,
+            ChangeOutcome.REJECTED, HttpStatus.CONFLICT,
+            ChangeOutcome.NOTE_GONE, HttpStatus.NOT_FOUND);
 
     private final Board board;
 
@@ -25,7 +32,6 @@ public class BoardServer {
         app.put("/api/notes/{id}/position", this::moveNote);
         app.put("/api/notes/{id}/text", this::editNoteText);
         app.ws("/api/events", new EventSocket(board)::configure);
-        app.exception(UnknownNoteException.class, (exception, ctx) -> ctx.status(HttpStatus.NOT_FOUND));
         app.exception(DuplicateNoteException.class, (exception, ctx) -> ctx.status(HttpStatus.CONFLICT));
         return app;
     }
@@ -35,7 +41,7 @@ public class BoardServer {
     }
 
     private void addNote(Context ctx) {
-        board.add(ctx.bodyValidator(NoteJson.class).get().toNote());
+        board.add(ctx.bodyValidator(NewNoteJson.class).get().toNote());
         ctx.status(HttpStatus.CREATED);
     }
 
@@ -44,11 +50,13 @@ public class BoardServer {
     }
 
     private void moveNote(Context ctx) {
-        board.move(getNoteId(ctx), ctx.bodyValidator(PositionJson.class).get().toPosition());
+        PositionEditJson edit = ctx.bodyValidator(PositionEditJson.class).get();
+        ctx.status(STATUS_BY_OUTCOME.get(board.move(getNoteId(ctx), edit.baseVersion(), edit.value().toPosition())));
     }
 
     private void editNoteText(Context ctx) {
-        board.editText(getNoteId(ctx), ctx.bodyValidator(TextJson.class).get().text());
+        TextEditJson edit = ctx.bodyValidator(TextEditJson.class).get();
+        ctx.status(STATUS_BY_OUTCOME.get(board.editText(getNoteId(ctx), edit.baseVersion(), edit.value())));
     }
 
     private NoteId getNoteId(Context ctx) {
