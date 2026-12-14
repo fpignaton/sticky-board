@@ -17,7 +17,12 @@ A Java server that stores sticky notes and a plain TypeScript page that shows th
 
 - The `stickyboard` package is the domain. It knows nothing about HTTP, JSON or sockets. The `web` package translates between the two and holds no rules.
 - A rule lives in one small class that can be tested without a server.
-- Use value objects (`NoteId`, `Position`) instead of bare strings and numbers.
+- Every domain type that travels has its own class in `web` (`NoteJson`, `PositionJson`). Never translate one and pass its sibling raw.
+- One word per action in every layer. What the domain calls `move` and `editText` keeps those names in the HTTP handlers, the browser's API and the view's callbacks. The domain's word wins.
+- Use value objects (`NoteId`, `Position`) instead of bare strings and numbers, in Java and in the browser.
+- The two halves of a pair sit next to each other: `add`, then `remove`.
+- Name a method for what it does (`reloadOnFailure`, not `save`). A class that draws is a `*View`.
+- Never call a query only so that it throws. Ask the question the code needs answered.
 - Keep classes small with one responsibility. When you see a smell in code you touch, name it and fix it.
 - Records are immutable: a change returns a new value.
 - The board in the browser uses no framework. A note is drawn by one `render` method, whoever caused the change.
