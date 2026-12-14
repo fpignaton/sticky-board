@@ -1,24 +1,39 @@
 package it.esteco.stickyboard;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 public class Board {
 
     private final Map<NoteId, Note> notes = new LinkedHashMap<>();
+    private final List<Consumer<BoardEvent>> subscribers = new ArrayList<>();
+
+    public synchronized void subscribe(Consumer<BoardEvent> subscriber) {
+        notes.values().forEach(note -> subscriber.accept(new BoardEvent.NoteChanged(note)));
+        subscribers.add(subscriber);
+    }
+
+    public synchronized void unsubscribe(Consumer<BoardEvent> subscriber) {
+        subscribers.remove(subscriber);
+    }
 
     public synchronized void add(Note note) {
         if (notes.containsKey(note.id())) {
             throw new DuplicateNoteException(note.id());
         }
         notes.put(note.id(), note);
+        publish(new BoardEvent.NoteChanged(note));
     }
 
     public synchronized void remove(NoteId id) {
-        notes.remove(id);
+        if (notes.remove(id) != null) {
+            publish(new BoardEvent.NoteRemoved(id));
+        }
     }
 
     public synchronized void move(NoteId id, Position position) {
@@ -47,8 +62,15 @@ public class Board {
             return ChangeOutcome.NOTE_GONE;
         }
         Optional<Note> changed = change.apply(note);
-        changed.ifPresent(changedNote -> notes.put(id, changedNote));
+        changed.ifPresent(changedNote -> {
+            notes.put(id, changedNote);
+            publish(new BoardEvent.NoteChanged(changedNote));
+        });
         return changed.isPresent() ? ChangeOutcome.ACCEPTED : ChangeOutcome.REJECTED;
+    }
+
+    private void publish(BoardEvent event) {
+        subscribers.forEach(subscriber -> subscriber.accept(event));
     }
 
     private Note getNote(NoteId id) {
