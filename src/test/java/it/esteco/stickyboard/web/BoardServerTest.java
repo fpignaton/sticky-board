@@ -1,0 +1,73 @@
+package it.esteco.stickyboard.web;
+
+import io.javalin.Javalin;
+import io.javalin.testtools.JavalinTest;
+import it.esteco.stickyboard.Board;
+import it.esteco.stickyboard.Position;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class BoardServerTest {
+
+    private static final NoteJson NOTE = new NoteJson("note-1", new Position(10, 20), "buy milk");
+
+    private final Javalin app = new BoardServer(new Board()).create();
+
+    @Test
+    void anAddedNoteIsReturned() {
+        JavalinTest.test(app, (server, client) -> {
+            assertEquals(201, client.post("/api/notes", NOTE).code());
+
+            assertEquals(
+                    "[{\"id\":\"note-1\",\"position\":{\"x\":10.0,\"y\":20.0},\"text\":\"buy milk\"}]",
+                    client.get("/api/notes").body().string());
+        });
+    }
+
+    @Test
+    void aMovedAndEditedNoteIsReturnedWithItsNewPositionAndText() {
+        JavalinTest.test(app, (server, client) -> {
+            client.post("/api/notes", NOTE);
+
+            assertEquals(200, client.put("/api/notes/note-1/position", new Position(300, 40)).code());
+            assertEquals(200, client.put("/api/notes/note-1/text", new TextJson("buy bread")).code());
+
+            assertEquals(
+                    "[{\"id\":\"note-1\",\"position\":{\"x\":300.0,\"y\":40.0},\"text\":\"buy bread\"}]",
+                    client.get("/api/notes").body().string());
+        });
+    }
+
+    @Test
+    void aRemovedNoteIsNotReturned() {
+        JavalinTest.test(app, (server, client) -> {
+            client.post("/api/notes", NOTE);
+
+            assertEquals(200, client.delete("/api/notes/note-1").code());
+
+            assertEquals("[]", client.get("/api/notes").body().string());
+        });
+    }
+
+    @Test
+    void aNoteThatIsNotOnTheBoardIsNotFound() {
+        JavalinTest.test(app, (server, client) ->
+                assertEquals(404, client.put("/api/notes/missing/text", new TextJson("anything")).code()));
+    }
+
+    @Test
+    void addingTheSameNoteTwiceIsAConflict() {
+        JavalinTest.test(app, (server, client) -> {
+            client.post("/api/notes", NOTE);
+
+            assertEquals(409, client.post("/api/notes", NOTE).code());
+        });
+    }
+
+    @Test
+    void aNoteWithoutTextIsABadRequest() {
+        JavalinTest.test(app, (server, client) ->
+                assertEquals(400, client.post("/api/notes", "{\"id\":\"note-1\",\"position\":{\"x\":1,\"y\":2}}").code()));
+    }
+}
