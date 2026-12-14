@@ -47,7 +47,7 @@ export class BoardWindow {
   }
 
   public async dragNoteTo(position: Point): Promise<void> {
-    await this.page.mouse.move(position.x + GRAB_OFFSET.x, position.y + GRAB_OFFSET.y, { steps: 5 });
+    await this.page.mouse.move(position.x + GRAB_OFFSET.x, position.y + GRAB_OFFSET.y, { steps: 30 });
   }
 
   public async dropNote(): Promise<void> {
@@ -74,6 +74,10 @@ export class BoardWindow {
         text: note.getElementsByTagName('textarea')[0].value,
       })),
     );
+  }
+
+  public async close(): Promise<void> {
+    await this.page.context().close();
   }
 
   public getRefusedRequests(): string[] {

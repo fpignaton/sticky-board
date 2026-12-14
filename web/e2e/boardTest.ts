@@ -1,12 +1,15 @@
 import { test as base, expect } from '@playwright/test';
+import { setTimeout as wait } from 'node:timers/promises';
 import type { APIRequestContext, Browser } from '@playwright/test';
 import { BoardWindow } from './BoardWindow';
 import type { ShownNote } from './BoardWindow';
 
 const WINDOW_SIZE = { width: 700, height: 600 };
+const SHOWN_RESULT_MS = 2500;
 
 interface BoardFixtures {
   readonly emptyBoard: void;
+  readonly windows: BoardWindow[];
   readonly alice: BoardWindow;
   readonly bob: BoardWindow;
 }
@@ -41,11 +44,19 @@ export const test = base.extend<BoardFixtures>({
     await Promise.all(ids.map(id => request.delete(`/api/notes/${id}`)));
     await use();
   },
-  alice: async ({ browser, baseURL, headless, emptyBoard }, use) => {
-    await use(await openWindow(browser, { baseURL, headless, slot: 0 }));
+  windows: async ({ browser, baseURL, headless, emptyBoard }, use) => {
+    const windows = await Promise.all([0, 1].map(slot => openWindow(browser, { baseURL, headless, slot })));
+    await use(windows);
+    if (!headless) {
+      await wait(SHOWN_RESULT_MS);
+    }
+    await Promise.all(windows.map(window => window.close()));
   },
-  bob: async ({ browser, baseURL, headless, emptyBoard }, use) => {
-    await use(await openWindow(browser, { baseURL, headless, slot: 1 }));
+  alice: async ({ windows }, use) => {
+    await use(windows[0]);
+  },
+  bob: async ({ windows }, use) => {
+    await use(windows[1]);
   },
 });
 
