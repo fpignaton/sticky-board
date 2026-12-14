@@ -1,41 +1,48 @@
-import { NoteId, type Note, type Position } from './note.js';
+import { NoteId, type BoardEvent, type Edit, type NewNote, type Position, type Versioned } from './note.js';
 
 interface NoteJson {
   readonly id: string;
-  readonly position: Position;
-  readonly text: string;
+  readonly position: Versioned<Position>;
+  readonly text: Versioned<string>;
 }
 
-function toNote(json: NoteJson): Note {
-  return { ...json, id: NoteId.valueOf(json.id) };
-}
+type EventJson =
+  | { readonly type: 'noteChanged'; readonly note: NoteJson }
+  | { readonly type: 'noteRemoved'; readonly id: string };
 
-function toJson(note: Note): NoteJson {
-  return { ...note, id: note.id.toString() };
+function toEvent(json: EventJson): BoardEvent {
+  return json.type === 'noteRemoved'
+    ? { type: json.type, id: NoteId.valueOf(json.id) }
+    : { type: json.type, note: { ...json.note, id: NoteId.valueOf(json.note.id) } };
 }
 
 export class NotesApi {
   private lastRequest: Promise<unknown> = Promise.resolve();
 
-  public async getNotes(): Promise<Note[]> {
-    const response = await this.sendInOrder('GET', '/api/notes');
-    return (await response.json() as NoteJson[]).map(toNote);
+  public listen(listener: (event: BoardEvent) => void): () => void {
+    const socket = new WebSocket(`${location.origin.replace(/^http/, 'ws')}/api/events`);
+    const onMessage = (message: MessageEvent<string>): void => listener(toEvent(JSON.parse(message.data)));
+    socket.addEventListener('message', onMessage);
+    return () => {
+      socket.removeEventListener('message', onMessage);
+      socket.close();
+    };
   }
 
-  public async add(note: Note): Promise<void> {
-    await this.sendInOrder('POST', '/api/notes', toJson(note));
-  }
-
-  public async move(id: NoteId, position: Position): Promise<void> {
-    await this.sendInOrder('PUT', `/api/notes/${id}/position`, position);
-  }
-
-  public async editText(id: NoteId, text: string): Promise<void> {
-    await this.sendInOrder('PUT', `/api/notes/${id}/text`, { text });
+  public async add(note: NewNote): Promise<void> {
+    await this.sendInOrder('POST', '/api/notes', { ...note, id: note.id.toString() });
   }
 
   public async remove(id: NoteId): Promise<void> {
     await this.sendInOrder('DELETE', `/api/notes/${id}`);
+  }
+
+  public async move(id: NoteId, edit: Edit<Position>): Promise<void> {
+    await this.sendInOrder('PUT', `/api/notes/${id}/position`, edit);
+  }
+
+  public async editText(id: NoteId, edit: Edit<string>): Promise<void> {
+    await this.sendInOrder('PUT', `/api/notes/${id}/text`, edit);
   }
 
   private sendInOrder(method: string, url: string, body?: unknown): Promise<Response> {

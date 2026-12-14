@@ -1,8 +1,8 @@
-import type { Note, Position } from './note.js';
+import type { Edit, Note, Position, Versioned } from './note.js';
 
 export interface NoteEvents {
-  readonly moved: (position: Position) => void;
-  readonly textEdited: (text: string) => void;
+  readonly moved: (edit: Edit<Position>) => void;
+  readonly textEdited: (edit: Edit<string>) => void;
   readonly removed: () => void;
 }
 
@@ -12,18 +12,26 @@ export class NoteView {
   public readonly element = document.importNode(template.content, true).querySelector<HTMLElement>('.note')!;
   private readonly handle = this.element.querySelector<HTMLElement>('.note-handle')!;
   private readonly textArea = this.element.querySelector<HTMLTextAreaElement>('.note-text')!;
-  private position: Position = { x: 0, y: 0 };
+  private editedText: Versioned<string> | undefined;
 
-  public constructor(note: Note, private readonly events: NoteEvents) {
+  public constructor(private note: Note, private readonly events: NoteEvents) {
     this.handle.addEventListener('pointerdown', press => this.startDrag(press));
     this.element.querySelector('.note-remove')!.addEventListener('click', () => this.events.removed());
-    this.textArea.addEventListener('change', () => this.events.textEdited(this.textArea.value));
-    this.render(note);
+    this.textArea.addEventListener('focus', () => this.startTextEdit());
+    this.textArea.addEventListener('blur', () => this.endTextEdit());
+    this.reset();
   }
 
   public render(note: Note): void {
-    this.setPosition(note.position);
-    this.textArea.value = note.text;
+    this.note = note;
+    this.reset();
+  }
+
+  public reset(): void {
+    this.setPosition(this.note.position.value);
+    if (this.editedText === undefined) {
+      this.textArea.value = this.note.text.value;
+    }
   }
 
   public focus(): void {
@@ -31,7 +39,7 @@ export class NoteView {
   }
 
   private startDrag(press: PointerEvent): void {
-    const origin = this.position;
+    const { value: origin, version: baseVersion } = this.note.position;
     const getDraggedPosition = (event: PointerEvent): Position => ({
       x: origin.x + event.clientX - press.clientX,
       y: origin.y + event.clientY - press.clientY,
@@ -42,16 +50,29 @@ export class NoteView {
     this.handle.addEventListener('pointermove', event => this.setPosition(getDraggedPosition(event)), options);
     this.handle.addEventListener('pointerup', event => {
       gesture.abort();
-      this.events.moved(getDraggedPosition(event));
+      this.events.moved({ baseVersion, value: getDraggedPosition(event) });
     }, options);
     this.handle.addEventListener('pointercancel', () => {
       gesture.abort();
-      this.setPosition(origin);
+      this.reset();
     }, options);
   }
 
+  private startTextEdit(): void {
+    this.editedText = this.note.text;
+  }
+
+  private endTextEdit(): void {
+    const edited = this.editedText;
+    this.editedText = undefined;
+    if (edited === undefined || edited.value === this.textArea.value) {
+      this.reset();
+    } else {
+      this.events.textEdited({ baseVersion: edited.version, value: this.textArea.value });
+    }
+  }
+
   private setPosition(position: Position): void {
-    this.position = position;
     this.element.style.left = `${position.x}px`;
     this.element.style.top = `${position.y}px`;
   }

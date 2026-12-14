@@ -19,8 +19,28 @@ export interface Position {
   readonly y: number;
 }
 
+export interface Versioned<T> {
+  readonly value: T;
+  readonly version: number;
+}
+
 export interface Note {
+  readonly id: NoteId;
+  readonly position: Versioned<Position>;
+  readonly text: Versioned<string>;
+}
+
+export interface NewNote {
   readonly id: NoteId;
   readonly position: Position;
   readonly text: string;
 }
+
+export interface Edit<T> {
+  readonly baseVersion: number;
+  readonly value: T;
+}
+
+export type BoardEvent =
+  | { readonly type: 'noteChanged'; readonly note: Note }
+  | { readonly type: 'noteRemoved'; readonly id: NoteId };
