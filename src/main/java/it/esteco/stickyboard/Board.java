@@ -3,6 +3,8 @@ package it.esteco.stickyboard;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
 
 public class Board {
 
@@ -16,23 +18,37 @@ public class Board {
     }
 
     public synchronized void remove(NoteId id) {
-        if (notes.remove(id) == null) {
-            throw new UnknownNoteException(id);
-        }
+        notes.remove(id);
     }
 
     public synchronized void move(NoteId id, Position position) {
-        Note note = getNote(id);
-        notes.put(id, note.moveTo(note.position().version(), position).orElseThrow());
+        move(id, getNote(id).position().version(), position);
+    }
+
+    public synchronized ChangeOutcome move(NoteId id, int baseVersion, Position position) {
+        return change(id, note -> note.moveTo(baseVersion, position));
     }
 
     public synchronized void editText(NoteId id, String text) {
-        Note note = getNote(id);
-        notes.put(id, note.withText(note.text().version(), text).orElseThrow());
+        editText(id, getNote(id).text().version(), text);
+    }
+
+    public synchronized ChangeOutcome editText(NoteId id, int baseVersion, String text) {
+        return change(id, note -> note.withText(baseVersion, text));
     }
 
     public synchronized List<Note> getNotes() {
         return List.copyOf(notes.values());
+    }
+
+    private ChangeOutcome change(NoteId id, Function<Note, Optional<Note>> change) {
+        Note note = notes.get(id);
+        if (note == null) {
+            return ChangeOutcome.NOTE_GONE;
+        }
+        Optional<Note> changed = change.apply(note);
+        changed.ifPresent(changedNote -> notes.put(id, changedNote));
+        return changed.isPresent() ? ChangeOutcome.ACCEPTED : ChangeOutcome.REJECTED;
     }
 
     private Note getNote(NoteId id) {

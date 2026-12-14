@@ -1,5 +1,8 @@
 package it.esteco.stickyboard;
 
+import net.jqwik.api.Assume;
+import net.jqwik.api.ForAll;
+import net.jqwik.api.Property;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -73,6 +76,71 @@ class BoardTest {
     void changingANoteThatIsNotOnTheBoardIsRefused() {
         assertThrows(UnknownNoteException.class, () -> board.move(ID, new Position(0, 0)));
         assertThrows(UnknownNoteException.class, () -> board.editText(ID, "anything"));
-        assertThrows(UnknownNoteException.class, () -> board.remove(ID));
+    }
+
+    @Test
+    void removingANoteTwiceIsNotAnError() {
+        board.add(NOTE);
+        board.remove(ID);
+
+        board.remove(ID);
+
+        assertEquals(List.of(), board.getNotes());
+    }
+
+    @Test
+    void aMoveBasedOnTheCurrentPositionIsAccepted() {
+        board.add(NOTE);
+
+        assertEquals(ChangeOutcome.ACCEPTED, board.move(ID, 0, new Position(300, 40)));
+        assertEquals(List.of(new Note(ID, new Versioned<>(new Position(300, 40), 1), Versioned.initial("buy milk"))), board.getNotes());
+    }
+
+    @Test
+    void theSecondOfTwoMovesBasedOnTheSamePositionIsRejected() {
+        board.add(NOTE);
+        board.move(ID, 0, new Position(300, 40));
+
+        assertEquals(ChangeOutcome.REJECTED, board.move(ID, 0, new Position(1, 1)));
+        assertEquals(List.of(new Note(ID, new Versioned<>(new Position(300, 40), 1), Versioned.initial("buy milk"))), board.getNotes());
+    }
+
+    @Test
+    void theSecondOfTwoTextEditsBasedOnTheSameTextIsRejected() {
+        board.add(NOTE);
+        board.editText(ID, 0, "buy bread");
+
+        assertEquals(ChangeOutcome.REJECTED, board.editText(ID, 0, "buy eggs"));
+        assertEquals(List.of(new Note(ID, Versioned.initial(new Position(10, 20)), new Versioned<>("buy bread", 1))), board.getNotes());
+    }
+
+    @Test
+    void aMoveAndATextEditBasedOnTheSameNoteAreBothAccepted() {
+        board.add(NOTE);
+
+        assertEquals(ChangeOutcome.ACCEPTED, board.move(ID, 0, new Position(300, 40)));
+        assertEquals(ChangeOutcome.ACCEPTED, board.editText(ID, 0, "buy bread"));
+        assertEquals(List.of(new Note(ID, new Versioned<>(new Position(300, 40), 1), new Versioned<>("buy bread", 1))), board.getNotes());
+    }
+
+    @Test
+    void nothingChangesARemovedNote() {
+        board.add(NOTE);
+        board.remove(ID);
+
+        assertEquals(ChangeOutcome.NOTE_GONE, board.move(ID, 0, new Position(300, 40)));
+        assertEquals(ChangeOutcome.NOTE_GONE, board.editText(ID, 0, "buy bread"));
+        assertEquals(List.of(), board.getNotes());
+    }
+
+    @Property
+    void aChangeNotBasedOnTheCurrentVersionLeavesTheBoardAsItWas(@ForAll int baseVersion, @ForAll String text) {
+        Assume.that(baseVersion != 0);
+        Board board = new Board();
+        board.add(NOTE);
+
+        assertEquals(ChangeOutcome.REJECTED, board.move(ID, baseVersion, new Position(300, 40)));
+        assertEquals(ChangeOutcome.REJECTED, board.editText(ID, baseVersion, text));
+        assertEquals(List.of(NOTE), board.getNotes());
     }
 }
