@@ -2,7 +2,7 @@ import type { Note } from './note.js';
 import type { NotesApi } from './notesApi.js';
 import { NoteView } from './noteView.js';
 
-export class Board {
+export class BoardView {
   private readonly views = new Map<string, NoteView>();
 
   public constructor(private readonly element: HTMLElement, private readonly api: NotesApi) {
@@ -22,27 +22,27 @@ export class Board {
     }
     const note = { id: crypto.randomUUID(), position: { x: event.offsetX, y: event.offsetY }, text: '' };
     this.show(note).focus();
-    this.save(this.api.add(note));
+    this.reloadOnFailure(this.api.add(note));
   }
 
   private show(note: Note): NoteView {
     const view = new NoteView(note, {
-      moved: position => this.save(this.api.setPosition(note.id, position)),
-      textEdited: text => this.save(this.api.setText(note.id, text)),
-      removed: () => this.remove(note.id, view),
+      moved: position => this.reloadOnFailure(this.api.setPosition(note.id, position)),
+      textEdited: text => this.reloadOnFailure(this.api.setText(note.id, text)),
+      removed: () => this.remove(note.id),
     });
     this.views.set(note.id, view);
     this.element.append(view.element);
     return view;
   }
 
-  private remove(id: string, view: NoteView): void {
-    view.element.remove();
+  private remove(id: string): void {
+    this.views.get(id)?.element.remove();
     this.views.delete(id);
-    this.save(this.api.remove(id));
+    this.reloadOnFailure(this.api.remove(id));
   }
 
-  private save(request: Promise<void>): void {
+  private reloadOnFailure(request: Promise<void>): void {
     request.catch(() => this.load());
   }
 }

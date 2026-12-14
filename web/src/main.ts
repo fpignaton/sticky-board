@@ -1,4 +1,4 @@
-import { Board } from './board.js';
+import { BoardView } from './boardView.js';
 import { NotesApi } from './notesApi.js';
 
-void new Board(document.body, new NotesApi()).load();
+void new BoardView(document.body, new NotesApi()).load();
