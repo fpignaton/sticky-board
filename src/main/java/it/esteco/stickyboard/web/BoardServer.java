@@ -24,6 +24,7 @@ public class BoardServer {
         app.delete("/api/notes/{id}", this::removeNote);
         app.put("/api/notes/{id}/position", this::moveNote);
         app.put("/api/notes/{id}/text", this::editNoteText);
+        app.ws("/api/events", new EventSocket(board)::configure);
         app.exception(UnknownNoteException.class, (exception, ctx) -> ctx.status(HttpStatus.NOT_FOUND));
         app.exception(DuplicateNoteException.class, (exception, ctx) -> ctx.status(HttpStatus.CONFLICT));
         return app;
