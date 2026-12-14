@@ -4,27 +4,27 @@ export class NotesApi {
   private lastRequest: Promise<unknown> = Promise.resolve();
 
   public async getNotes(): Promise<Note[]> {
-    const response = await this.send('GET', '/api/notes');
+    const response = await this.sendInOrder('GET', '/api/notes');
     return response.json();
   }
 
   public async add(note: Note): Promise<void> {
-    await this.send('POST', '/api/notes', note);
+    await this.sendInOrder('POST', '/api/notes', note);
   }
 
-  public async setPosition(id: string, position: Position): Promise<void> {
-    await this.send('PUT', `/api/notes/${id}/position`, position);
+  public async move(id: string, position: Position): Promise<void> {
+    await this.sendInOrder('PUT', `/api/notes/${id}/position`, position);
   }
 
-  public async setText(id: string, text: string): Promise<void> {
-    await this.send('PUT', `/api/notes/${id}/text`, { text });
+  public async editText(id: string, text: string): Promise<void> {
+    await this.sendInOrder('PUT', `/api/notes/${id}/text`, { text });
   }
 
   public async remove(id: string): Promise<void> {
-    await this.send('DELETE', `/api/notes/${id}`);
+    await this.sendInOrder('DELETE', `/api/notes/${id}`);
   }
 
-  private send(method: string, url: string, body?: unknown): Promise<Response> {
+  private sendInOrder(method: string, url: string, body?: unknown): Promise<Response> {
     const response = this.lastRequest.then(() => this.request(method, url, body));
     this.lastRequest = response.catch(() => undefined);
     return response;

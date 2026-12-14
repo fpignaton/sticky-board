@@ -27,8 +27,8 @@ export class BoardView {
 
   private show(note: Note): NoteView {
     const view = new NoteView(note, {
-      moved: position => this.reloadOnFailure(this.api.setPosition(note.id, position)),
-      textEdited: text => this.reloadOnFailure(this.api.setText(note.id, text)),
+      moved: position => this.reloadOnFailure(this.api.move(note.id, position)),
+      textEdited: text => this.reloadOnFailure(this.api.editText(note.id, text)),
       removed: () => this.remove(note.id),
     });
     this.views.set(note.id, view);
