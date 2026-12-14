@@ -31,6 +31,12 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
+tasks.processResources {
+    from("web/public") {
+        into("public")
+    }
+}
+
 tasks.test {
     useJUnitPlatform()
 }

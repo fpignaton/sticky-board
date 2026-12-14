@@ -7,7 +7,6 @@ import io.javalin.http.staticfiles.Location;
 import it.esteco.stickyboard.Board;
 import it.esteco.stickyboard.DuplicateNoteException;
 import it.esteco.stickyboard.NoteId;
-import it.esteco.stickyboard.Position;
 import it.esteco.stickyboard.UnknownNoteException;
 
 public class BoardServer {
@@ -18,13 +17,13 @@ public class BoardServer {
         this.board = board;
     }
 
-    public Javalin create() {
-        Javalin app = Javalin.create(config -> config.staticFiles.add("web/public", Location.EXTERNAL));
+    public Javalin createApp() {
+        Javalin app = Javalin.create(config -> config.staticFiles.add("/public", Location.CLASSPATH));
         app.get("/api/notes", this::getNotes);
         app.post("/api/notes", this::addNote);
+        app.delete("/api/notes/{id}", this::removeNote);
         app.put("/api/notes/{id}/position", this::moveNote);
         app.put("/api/notes/{id}/text", this::editNoteText);
-        app.delete("/api/notes/{id}", this::removeNote);
         app.exception(UnknownNoteException.class, (exception, ctx) -> ctx.status(HttpStatus.NOT_FOUND));
         app.exception(DuplicateNoteException.class, (exception, ctx) -> ctx.status(HttpStatus.CONFLICT));
         return app;
@@ -39,16 +38,16 @@ public class BoardServer {
         ctx.status(HttpStatus.CREATED);
     }
 
+    private void removeNote(Context ctx) {
+        board.remove(getNoteId(ctx));
+    }
+
     private void moveNote(Context ctx) {
-        board.move(getNoteId(ctx), ctx.bodyValidator(Position.class).get());
+        board.move(getNoteId(ctx), ctx.bodyValidator(PositionJson.class).get().toPosition());
     }
 
     private void editNoteText(Context ctx) {
         board.editText(getNoteId(ctx), ctx.bodyValidator(TextJson.class).get().text());
-    }
-
-    private void removeNote(Context ctx) {
-        board.remove(getNoteId(ctx));
     }
 
     private NoteId getNoteId(Context ctx) {

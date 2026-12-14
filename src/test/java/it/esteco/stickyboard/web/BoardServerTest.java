@@ -3,16 +3,15 @@ package it.esteco.stickyboard.web;
 import io.javalin.Javalin;
 import io.javalin.testtools.JavalinTest;
 import it.esteco.stickyboard.Board;
-import it.esteco.stickyboard.Position;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class BoardServerTest {
 
-    private static final NoteJson NOTE = new NoteJson("note-1", new Position(10, 20), "buy milk");
+    private static final NoteJson NOTE = new NoteJson("note-1", new PositionJson(10, 20), "buy milk");
 
-    private final Javalin app = new BoardServer(new Board()).create();
+    private final Javalin app = new BoardServer(new Board()).createApp();
 
     @Test
     void anAddedNoteIsReturned() {
@@ -30,7 +29,7 @@ class BoardServerTest {
         JavalinTest.test(app, (server, client) -> {
             client.post("/api/notes", NOTE);
 
-            assertEquals(200, client.put("/api/notes/note-1/position", new Position(300, 40)).code());
+            assertEquals(200, client.put("/api/notes/note-1/position", new PositionJson(300, 40)).code());
             assertEquals(200, client.put("/api/notes/note-1/text", new TextJson("buy bread")).code());
 
             assertEquals(

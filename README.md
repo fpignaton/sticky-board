@@ -28,7 +28,7 @@ Notes live in memory, so they are gone when the server stops.
 ## Work on it
 
 - `./gradlew build` compiles the server and runs its tests.
-- `npm run watch` in `web` recompiles the board on every change.
+- `npm run watch` in `web` recompiles the board on every change. Restart the server to see it: the page is packaged with the server.
 
 ## Layout
 
