@@ -6,7 +6,7 @@
     "build": "tsc && tsc -p e2e",
     "watch": "tsc --watch",
     "e2e": "playwright test",
-    "e2e:show": "playwright test --headed"
+    "e2e:show": "playwright test --config playwright.show.config.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

@@ -10,7 +10,6 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:7070',
     viewport: { width: 700, height: 600 },
-    launchOptions: { slowMo: Number(process.env.SLOW_MO ?? 0) },
   },
   webServer: {
     command: `${GRADLEW} installDist --quiet && java -cp "build/install/sticky-board/lib/*" it.esteco.stickyboard.web.Main`,

@@ -30,7 +30,7 @@ Notes live in memory, so they are gone when the server stops.
 - `./gradlew build` compiles the server and runs its tests.
 - `npm run watch` in `web` recompiles the board on every change. Restart the server to see it: the page is packaged with the server.
 - `npm run e2e` in `web` starts the server and plays the collaboration scenarios in two browser windows. The first time, run `npx playwright install chromium`.
-- `npm run e2e:show` does the same with the windows visible. Set `SLOW_MO=300` to slow it down enough to follow.
+- `npm run e2e:show` does the same with the windows visible, slowed down enough to follow.
 
 ## Layout
 
