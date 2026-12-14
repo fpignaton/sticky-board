@@ -1,9 +1,9 @@
-import type { Note } from './note.js';
+import { NoteId, type Note } from './note.js';
 import type { NotesApi } from './notesApi.js';
 import { NoteView } from './noteView.js';
 
 export class BoardView {
-  private readonly views = new Map<string, NoteView>();
+  private readonly views = new Map<NoteId, NoteView>();
 
   public constructor(private readonly element: HTMLElement, private readonly api: NotesApi) {
     this.element.addEventListener('dblclick', event => this.createNoteAt(event));
@@ -20,7 +20,7 @@ export class BoardView {
     if (event.target !== this.element) {
       return;
     }
-    const note = { id: crypto.randomUUID(), position: { x: event.offsetX, y: event.offsetY }, text: '' };
+    const note = { id: NoteId.valueOf(crypto.randomUUID()), position: { x: event.offsetX, y: event.offsetY }, text: '' };
     this.show(note).focus();
     this.reloadOnFailure(this.api.add(note));
   }
@@ -36,7 +36,7 @@ export class BoardView {
     return view;
   }
 
-  private remove(id: string): void {
+  private remove(id: NoteId): void {
     this.views.get(id)?.element.remove();
     this.views.delete(id);
     this.reloadOnFailure(this.api.remove(id));

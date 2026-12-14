@@ -1,26 +1,40 @@
-import type { Note, Position } from './note.js';
+import { NoteId, type Note, type Position } from './note.js';
+
+interface NoteJson {
+  readonly id: string;
+  readonly position: Position;
+  readonly text: string;
+}
+
+function toNote(json: NoteJson): Note {
+  return { ...json, id: NoteId.valueOf(json.id) };
+}
+
+function toJson(note: Note): NoteJson {
+  return { ...note, id: note.id.toString() };
+}
 
 export class NotesApi {
   private lastRequest: Promise<unknown> = Promise.resolve();
 
   public async getNotes(): Promise<Note[]> {
     const response = await this.sendInOrder('GET', '/api/notes');
-    return response.json();
+    return (await response.json() as NoteJson[]).map(toNote);
   }
 
   public async add(note: Note): Promise<void> {
-    await this.sendInOrder('POST', '/api/notes', note);
+    await this.sendInOrder('POST', '/api/notes', toJson(note));
   }
 
-  public async move(id: string, position: Position): Promise<void> {
+  public async move(id: NoteId, position: Position): Promise<void> {
     await this.sendInOrder('PUT', `/api/notes/${id}/position`, position);
   }
 
-  public async editText(id: string, text: string): Promise<void> {
+  public async editText(id: NoteId, text: string): Promise<void> {
     await this.sendInOrder('PUT', `/api/notes/${id}/text`, { text });
   }
 
-  public async remove(id: string): Promise<void> {
+  public async remove(id: NoteId): Promise<void> {
     await this.sendInOrder('DELETE', `/api/notes/${id}`);
   }
 
