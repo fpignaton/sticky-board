@@ -15,18 +15,18 @@ public class Board {
         notes.put(note.id(), note);
     }
 
+    public synchronized void remove(NoteId id) {
+        if (notes.remove(id) == null) {
+            throw new UnknownNoteException(id);
+        }
+    }
+
     public synchronized void move(NoteId id, Position position) {
         notes.put(id, getNote(id).moveTo(position));
     }
 
     public synchronized void editText(NoteId id, String text) {
         notes.put(id, getNote(id).withText(text));
-    }
-
-    public synchronized void remove(NoteId id) {
-        if (notes.remove(id) == null) {
-            throw new UnknownNoteException(id);
-        }
     }
 
     public synchronized List<Note> getNotes() {
