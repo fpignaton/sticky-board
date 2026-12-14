@@ -24,7 +24,9 @@ public class Board {
     }
 
     public synchronized void remove(NoteId id) {
-        notes.remove(getNote(id).id());
+        if (notes.remove(id) == null) {
+            throw new UnknownNoteException(id);
+        }
     }
 
     public synchronized List<Note> getNotes() {
