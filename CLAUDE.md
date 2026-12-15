@@ -11,6 +11,7 @@ A Java server that stores sticky notes and a plain TypeScript page that shows th
 
 - Write the failing test first, then the code that makes it pass, then tidy up. One behavior per test, named as a sentence.
 - Commit in small steps: a test with the code that satisfies it, or a refactoring on its own. Never both in one commit.
+- Ask before every commit, and say what it will contain. A design answer is not a go-ahead to write code.
 - Make the smallest change that satisfies the request. No abstraction, option or class "for later".
 
 ## How the code is shaped
