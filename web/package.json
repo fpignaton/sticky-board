@@ -3,10 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc",
-    "watch": "tsc --watch"
+    "build": "tsc && tsc -p e2e",
+    "watch": "tsc --watch",
+    "e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
     "typescript": "^7.0.2"
   }
 }

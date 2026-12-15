@@ -1,0 +1,11 @@
+import { expect } from '@playwright/test';
+import { test } from './boardTest';
+
+test('a note added on the board is still there after a reload', async ({ board }) => {
+  await board.addNote({ x: 100, y: 100 });
+  await board.editText('buy milk');
+
+  await board.reload();
+
+  await expect.poll(() => board.getNotes()).toEqual([{ x: 100, y: 100, text: 'buy milk' }]);
+});
