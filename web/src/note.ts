@@ -24,3 +24,7 @@ export interface Note {
   readonly position: Position;
   readonly text: string;
 }
+
+export interface NoteRemoved {
+  readonly id: NoteId;
+}

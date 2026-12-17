@@ -17,3 +17,11 @@ test('a removed note is gone from the board', async ({ board }) => {
 
   await expect.poll(() => board.getNotes()).toEqual([]);
 });
+
+test('undo takes a note that was just added off the board', async ({ board }) => {
+  await board.addNote({ x: 100, y: 100 });
+
+  await board.undo();
+
+  await expect.poll(() => board.getNotes()).toEqual([]);
+});

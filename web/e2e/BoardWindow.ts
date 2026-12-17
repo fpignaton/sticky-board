@@ -44,6 +44,12 @@ export class BoardWindow {
     await answer;
   }
 
+  public async undo(): Promise<void> {
+    const answer = this.waitForAnswer('/api/undo');
+    await this.page.getByRole('button', { name: 'Undo' }).click();
+    await answer;
+  }
+
   public async reload(): Promise<void> {
     await this.page.reload({ waitUntil: 'networkidle' });
   }

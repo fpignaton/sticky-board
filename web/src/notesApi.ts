@@ -1,9 +1,13 @@
-import { NoteId, type Note, type Position } from './note.js';
+import { NoteId, type Note, type NoteRemoved, type Position } from './note.js';
 
 interface NoteJson {
   readonly id: string;
   readonly position: Position;
   readonly text: string;
+}
+
+interface NoteRemovedJson {
+  readonly id: string;
 }
 
 function toNote(json: NoteJson): Note {
@@ -12,6 +16,10 @@ function toNote(json: NoteJson): Note {
 
 function toJson(note: Note): NoteJson {
   return { ...note, id: note.id.toString() };
+}
+
+function toNoteRemoved(json: NoteRemovedJson): NoteRemoved {
+  return { id: NoteId.valueOf(json.id) };
 }
 
 export class NotesApi {
@@ -36,6 +44,11 @@ export class NotesApi {
 
   public async remove(id: NoteId): Promise<void> {
     await this.sendInOrder('DELETE', `/api/notes/${id}`);
+  }
+
+  public async undo(): Promise<NoteRemoved | undefined> {
+    const response = await this.sendInOrder('POST', '/api/undo');
+    return response.status === 204 ? undefined : toNoteRemoved(await response.json() as NoteRemovedJson);
   }
 
   private sendInOrder(method: string, url: string, body?: unknown): Promise<Response> {

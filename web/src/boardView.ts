@@ -7,6 +7,7 @@ export class BoardView {
 
   public constructor(private readonly element: HTMLElement, private readonly api: NotesApi) {
     this.element.addEventListener('dblclick', event => this.createNoteAt(event));
+    this.element.querySelector('.board-undo')!.addEventListener('click', () => this.reloadOnFailure(this.undo()));
   }
 
   public async load(): Promise<void> {
@@ -44,6 +45,13 @@ export class BoardView {
   private remove(id: NoteId): void {
     this.removeView(id);
     this.reloadOnFailure(this.api.remove(id));
+  }
+
+  private async undo(): Promise<void> {
+    const removed = await this.api.undo();
+    if (removed) {
+      this.removeView(removed.id);
+    }
   }
 
   private reloadOnFailure(request: Promise<void>): void {
