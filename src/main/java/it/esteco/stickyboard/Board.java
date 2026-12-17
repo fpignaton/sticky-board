@@ -30,7 +30,9 @@ public class Board {
     }
 
     public synchronized void move(NoteId id, Position position) {
-        notes.put(id, getNote(id).moveTo(position));
+        Note note = getNote(id);
+        notes.put(id, note.moveTo(position));
+        changes.push(new NoteMoved(id, note.position(), position));
     }
 
     public synchronized void editText(NoteId id, String text) {

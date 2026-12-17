@@ -39,3 +39,12 @@ test('undo brings a removed note back as it was, in its place', async ({ board }
     { x: 300, y: 100, text: '' },
   ]);
 });
+
+test('undo moves a note back to where it was', async ({ board }) => {
+  await board.addNote({ x: 100, y: 100 });
+  await board.moveNote({ x: 300, y: 200 });
+
+  await board.undo();
+
+  await expect.poll(() => board.getNotes()).toEqual([{ x: 100, y: 100, text: '' }]);
+});

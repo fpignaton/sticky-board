@@ -19,7 +19,14 @@ interface NoteRemovedJson {
   readonly index: number;
 }
 
-type ChangeJson = NoteAddedJson | NoteRemovedJson;
+interface NoteMovedJson {
+  readonly type: 'noteMoved';
+  readonly id: string;
+  readonly from: Position;
+  readonly to: Position;
+}
+
+type ChangeJson = NoteAddedJson | NoteRemovedJson | NoteMovedJson;
 
 function toNote(json: NoteJson): Note {
   return { ...json, id: NoteId.valueOf(json.id) };
@@ -30,7 +37,13 @@ function toJson(note: Note): NoteJson {
 }
 
 function toChange(json: ChangeJson): Change {
-  return { ...json, note: toNote(json.note) };
+  switch (json.type) {
+    case 'noteAdded':
+    case 'noteRemoved':
+      return { ...json, note: toNote(json.note) };
+    case 'noteMoved':
+      return { ...json, id: NoteId.valueOf(json.id) };
+  }
 }
 
 export class NotesApi {

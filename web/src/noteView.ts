@@ -1,4 +1,4 @@
-import type { Note, Position } from './note.js';
+import type { Note, NoteId, Position } from './note.js';
 
 export interface NoteEvents {
   readonly moved: (position: Position) => void;
@@ -12,9 +12,11 @@ export class NoteView {
   public readonly element = document.importNode(template.content, true).querySelector<HTMLElement>('.note')!;
   private readonly handle = this.element.querySelector<HTMLElement>('.note-handle')!;
   private readonly textArea = this.element.querySelector<HTMLTextAreaElement>('.note-text')!;
+  private readonly id: NoteId;
   private position: Position = { x: 0, y: 0 };
 
   public constructor(note: Note, private readonly events: NoteEvents) {
+    this.id = note.id;
     this.handle.addEventListener('pointerdown', press => this.startDrag(press));
     this.element.querySelector('.note-remove')!.addEventListener('click', () => this.events.removed());
     this.textArea.addEventListener('change', () => this.events.textEdited(this.textArea.value));
@@ -26,8 +28,16 @@ export class NoteView {
     this.textArea.value = note.text;
   }
 
+  public move(position: Position): void {
+    this.render({ ...this.getNote(), position });
+  }
+
   public focus(): void {
     this.textArea.focus();
+  }
+
+  private getNote(): Note {
+    return { id: this.id, position: this.position, text: this.textArea.value };
   }
 
   private startDrag(press: PointerEvent): void {

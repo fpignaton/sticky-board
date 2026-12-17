@@ -73,6 +73,18 @@ class BoardServerTest {
     }
 
     @Test
+    void undoingAMovedNoteAnswersThatItWasMovedBack() {
+        JavalinTest.test(app, (server, client) -> {
+            client.post("/api/notes", NOTE);
+            client.put("/api/notes/note-1/position", new PositionJson(300, 40));
+
+            assertEquals(
+                    "{\"type\":\"noteMoved\",\"id\":\"note-1\",\"from\":{\"x\":300.0,\"y\":40.0},\"to\":{\"x\":10.0,\"y\":20.0}}",
+                    client.post("/api/undo").body().string());
+        });
+    }
+
+    @Test
     void undoWithNothingLeftAnswersNoContent() {
         JavalinTest.test(app, (server, client) ->
                 assertEquals(204, client.post("/api/undo").code()));

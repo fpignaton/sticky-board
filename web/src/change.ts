@@ -1,4 +1,4 @@
-import type { Note } from './note.js';
+import type { Note, NoteId, Position } from './note.js';
 
 export interface NoteAdded {
   readonly type: 'noteAdded';
@@ -12,4 +12,11 @@ export interface NoteRemoved {
   readonly index: number;
 }
 
-export type Change = NoteAdded | NoteRemoved;
+export interface NoteMoved {
+  readonly type: 'noteMoved';
+  readonly id: NoteId;
+  readonly from: Position;
+  readonly to: Position;
+}
+
+export type Change = NoteAdded | NoteRemoved | NoteMoved;

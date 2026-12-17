@@ -109,6 +109,24 @@ class BoardTest {
     }
 
     @Test
+    void undoingAMovedNoteBringsItBackToWhereItWas() {
+        board.add(NOTE);
+        board.move(ID, new Position(300, 40));
+
+        board.undo();
+
+        assertEquals(List.of(NOTE), board.getNotes());
+    }
+
+    @Test
+    void undoingAMovedNoteAnswersThatItWasMovedBack() {
+        board.add(NOTE);
+        board.move(ID, new Position(300, 40));
+
+        assertEquals(Optional.of(new NoteMoved(ID, new Position(300, 40), new Position(10, 20))), board.undo());
+    }
+
+    @Test
     void undoWithNothingLeftDoesNothing() {
         board.undo();
 
