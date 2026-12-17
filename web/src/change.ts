@@ -19,4 +19,11 @@ export interface NoteMoved {
   readonly to: Position;
 }
 
-export type Change = NoteAdded | NoteRemoved | NoteMoved;
+export interface NoteTextEdited {
+  readonly type: 'noteTextEdited';
+  readonly id: NoteId;
+  readonly from: string;
+  readonly to: string;
+}
+
+export type Change = NoteAdded | NoteRemoved | NoteMoved | NoteTextEdited;

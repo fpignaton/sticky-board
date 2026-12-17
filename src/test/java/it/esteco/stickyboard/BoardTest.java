@@ -127,6 +127,24 @@ class BoardTest {
     }
 
     @Test
+    void undoingAnEditedTextBringsBackThePreviousText() {
+        board.add(NOTE);
+        board.editText(ID, "buy bread");
+
+        board.undo();
+
+        assertEquals(List.of(NOTE), board.getNotes());
+    }
+
+    @Test
+    void undoingAnEditedTextAnswersThatItWasEditedBack() {
+        board.add(NOTE);
+        board.editText(ID, "buy bread");
+
+        assertEquals(Optional.of(new NoteTextEdited(ID, "buy bread", "buy milk")), board.undo());
+    }
+
+    @Test
     void undoWithNothingLeftDoesNothing() {
         board.undo();
 

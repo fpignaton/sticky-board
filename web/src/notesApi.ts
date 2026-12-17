@@ -26,7 +26,14 @@ interface NoteMovedJson {
   readonly to: Position;
 }
 
-type ChangeJson = NoteAddedJson | NoteRemovedJson | NoteMovedJson;
+interface NoteTextEditedJson {
+  readonly type: 'noteTextEdited';
+  readonly id: string;
+  readonly from: string;
+  readonly to: string;
+}
+
+type ChangeJson = NoteAddedJson | NoteRemovedJson | NoteMovedJson | NoteTextEditedJson;
 
 function toNote(json: NoteJson): Note {
   return { ...json, id: NoteId.valueOf(json.id) };
@@ -42,6 +49,7 @@ function toChange(json: ChangeJson): Change {
     case 'noteRemoved':
       return { ...json, note: toNote(json.note) };
     case 'noteMoved':
+    case 'noteTextEdited':
       return { ...json, id: NoteId.valueOf(json.id) };
   }
 }

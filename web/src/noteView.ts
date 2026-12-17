@@ -32,6 +32,10 @@ export class NoteView {
     this.render({ ...this.getNote(), position });
   }
 
+  public editText(text: string): void {
+    this.render({ ...this.getNote(), text });
+  }
+
   public focus(): void {
     this.textArea.focus();
   }

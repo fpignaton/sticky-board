@@ -85,6 +85,18 @@ class BoardServerTest {
     }
 
     @Test
+    void undoingAnEditedTextAnswersThatItWasEditedBack() {
+        JavalinTest.test(app, (server, client) -> {
+            client.post("/api/notes", NOTE);
+            client.put("/api/notes/note-1/text", new TextJson("buy bread"));
+
+            assertEquals(
+                    "{\"type\":\"noteTextEdited\",\"id\":\"note-1\",\"from\":\"buy bread\",\"to\":\"buy milk\"}",
+                    client.post("/api/undo").body().string());
+        });
+    }
+
+    @Test
     void undoWithNothingLeftAnswersNoContent() {
         JavalinTest.test(app, (server, client) ->
                 assertEquals(204, client.post("/api/undo").code()));

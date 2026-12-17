@@ -36,7 +36,9 @@ public class Board {
     }
 
     public synchronized void editText(NoteId id, String text) {
-        notes.put(id, getNote(id).withText(text));
+        Note note = getNote(id);
+        notes.put(id, note.withText(text));
+        changes.push(new NoteTextEdited(id, note.text(), text));
     }
 
     public synchronized Optional<Change> undo() {

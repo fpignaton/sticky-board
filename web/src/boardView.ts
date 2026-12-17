@@ -66,6 +66,9 @@ export class BoardView {
       case 'noteMoved':
         this.views.get(change.id)?.move(change.to);
         break;
+      case 'noteTextEdited':
+        this.views.get(change.id)?.editText(change.to);
+        break;
     }
   }
 
