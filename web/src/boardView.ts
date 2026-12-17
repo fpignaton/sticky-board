@@ -1,3 +1,4 @@
+import type { Change } from './change.js';
 import { NoteId, type Note } from './note.js';
 import type { NotesApi } from './notesApi.js';
 import { NoteView } from './noteView.js';
@@ -26,14 +27,14 @@ export class BoardView {
     this.reloadOnFailure(this.api.add(note));
   }
 
-  private addView(note: Note): NoteView {
+  private addView(note: Note, index = this.views.size): NoteView {
     const view = new NoteView(note, {
       moved: position => this.reloadOnFailure(this.api.move(note.id, position)),
       textEdited: text => this.reloadOnFailure(this.api.editText(note.id, text)),
       removed: () => this.remove(note.id),
     });
     this.views.set(note.id, view);
-    this.element.append(view.element);
+    this.element.insertBefore(view.element, this.element.querySelectorAll('.note')[index] ?? null);
     return view;
   }
 
@@ -48,9 +49,20 @@ export class BoardView {
   }
 
   private async undo(): Promise<void> {
-    const removed = await this.api.undo();
-    if (removed) {
-      this.removeView(removed.id);
+    const change = await this.api.undo();
+    if (change) {
+      this.apply(change);
+    }
+  }
+
+  private apply(change: Change): void {
+    switch (change.type) {
+      case 'noteAdded':
+        this.addView(change.note, change.index);
+        break;
+      case 'noteRemoved':
+        this.removeView(change.note.id);
+        break;
     }
   }
 

@@ -53,7 +53,7 @@ public class BoardServer {
 
     private void undo(Context ctx) {
         board.undo()
-                .map(NoteRemovedJson::from)
+                .map(ChangeJson::from)
                 .ifPresentOrElse(ctx::json, () -> ctx.status(HttpStatus.NO_CONTENT));
     }
 

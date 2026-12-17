@@ -83,7 +83,29 @@ class BoardTest {
     void undoingAnAddedNoteAnswersThatItWasRemoved() {
         board.add(NOTE);
 
-        assertEquals(Optional.of(new NoteRemoved(ID)), board.undo());
+        assertEquals(Optional.of(new NoteRemoved(NOTE, 0)), board.undo());
+    }
+
+    @Test
+    void undoingARemovedNoteBringsItBackInItsPlace() {
+        Note second = new Note(new NoteId("note-2"), new Position(0, 0), "");
+        Note third = new Note(new NoteId("note-3"), new Position(0, 0), "");
+        board.add(NOTE);
+        board.add(second);
+        board.add(third);
+        board.remove(second.id());
+
+        board.undo();
+
+        assertEquals(List.of(NOTE, second, third), board.getNotes());
+    }
+
+    @Test
+    void undoingARemovedNoteAnswersThatItWasAdded() {
+        board.add(NOTE);
+        board.remove(ID);
+
+        assertEquals(Optional.of(new NoteAdded(NOTE, 0)), board.undo());
     }
 
     @Test

@@ -54,7 +54,21 @@ class BoardServerTest {
         JavalinTest.test(app, (server, client) -> {
             client.post("/api/notes", NOTE);
 
-            assertEquals("{\"id\":\"note-1\"}", client.post("/api/undo").body().string());
+            assertEquals(
+                    "{\"type\":\"noteRemoved\",\"note\":{\"id\":\"note-1\",\"position\":{\"x\":10.0,\"y\":20.0},\"text\":\"buy milk\"},\"index\":0}",
+                    client.post("/api/undo").body().string());
+        });
+    }
+
+    @Test
+    void undoingARemovedNoteAnswersThatItWasAdded() {
+        JavalinTest.test(app, (server, client) -> {
+            client.post("/api/notes", NOTE);
+            client.delete("/api/notes/note-1");
+
+            assertEquals(
+                    "{\"type\":\"noteAdded\",\"note\":{\"id\":\"note-1\",\"position\":{\"x\":10.0,\"y\":20.0},\"text\":\"buy milk\"},\"index\":0}",
+                    client.post("/api/undo").body().string());
         });
     }
 

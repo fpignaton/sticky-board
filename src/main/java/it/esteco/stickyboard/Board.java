@@ -10,20 +10,23 @@ import java.util.Optional;
 public class Board {
 
     private final Map<NoteId, Note> notes = new LinkedHashMap<>();
-    private final Deque<NoteAdded> changes = new ArrayDeque<>();
+    private final Deque<Change> changes = new ArrayDeque<>();
 
     public synchronized void add(Note note) {
         if (notes.containsKey(note.id())) {
             throw new DuplicateNoteException(note.id());
         }
+        changes.push(new NoteAdded(note, notes.size()));
         notes.put(note.id(), note);
-        changes.push(new NoteAdded(note.id()));
     }
 
     public synchronized void remove(NoteId id) {
-        if (notes.remove(id) == null) {
+        int index = List.copyOf(notes.keySet()).indexOf(id);
+        Note note = notes.remove(id);
+        if (note == null) {
             throw new UnknownNoteException(id);
         }
+        changes.push(new NoteRemoved(note, index));
     }
 
     public synchronized void move(NoteId id, Position position) {
@@ -34,7 +37,7 @@ public class Board {
         notes.put(id, getNote(id).withText(text));
     }
 
-    public synchronized Optional<NoteRemoved> undo() {
+    public synchronized Optional<Change> undo() {
         if (changes.isEmpty()) {
             return Optional.empty();
         }

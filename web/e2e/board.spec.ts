@@ -25,3 +25,17 @@ test('undo takes a note that was just added off the board', async ({ board }) =>
 
   await expect.poll(() => board.getNotes()).toEqual([]);
 });
+
+test('undo brings a removed note back as it was, in its place', async ({ board }) => {
+  await board.addNote({ x: 100, y: 100 });
+  await board.editText('buy milk');
+  await board.addNote({ x: 300, y: 100 });
+  await board.removeNote(0);
+
+  await board.undo();
+
+  await expect.poll(() => board.getNotes()).toEqual([
+    { x: 100, y: 100, text: 'buy milk' },
+    { x: 300, y: 100, text: '' },
+  ]);
+});

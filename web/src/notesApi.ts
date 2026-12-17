@@ -1,4 +1,5 @@
-import { NoteId, type Note, type NoteRemoved, type Position } from './note.js';
+import type { Change } from './change.js';
+import { NoteId, type Note, type Position } from './note.js';
 
 interface NoteJson {
   readonly id: string;
@@ -6,9 +7,19 @@ interface NoteJson {
   readonly text: string;
 }
 
-interface NoteRemovedJson {
-  readonly id: string;
+interface NoteAddedJson {
+  readonly type: 'noteAdded';
+  readonly note: NoteJson;
+  readonly index: number;
 }
+
+interface NoteRemovedJson {
+  readonly type: 'noteRemoved';
+  readonly note: NoteJson;
+  readonly index: number;
+}
+
+type ChangeJson = NoteAddedJson | NoteRemovedJson;
 
 function toNote(json: NoteJson): Note {
   return { ...json, id: NoteId.valueOf(json.id) };
@@ -18,8 +29,8 @@ function toJson(note: Note): NoteJson {
   return { ...note, id: note.id.toString() };
 }
 
-function toNoteRemoved(json: NoteRemovedJson): NoteRemoved {
-  return { id: NoteId.valueOf(json.id) };
+function toChange(json: ChangeJson): Change {
+  return { ...json, note: toNote(json.note) };
 }
 
 export class NotesApi {
@@ -46,9 +57,9 @@ export class NotesApi {
     await this.sendInOrder('DELETE', `/api/notes/${id}`);
   }
 
-  public async undo(): Promise<NoteRemoved | undefined> {
+  public async undo(): Promise<Change | undefined> {
     const response = await this.sendInOrder('POST', '/api/undo');
-    return response.status === 204 ? undefined : toNoteRemoved(await response.json() as NoteRemovedJson);
+    return response.status === 204 ? undefined : toChange(await response.json() as ChangeJson);
   }
 
   private sendInOrder(method: string, url: string, body?: unknown): Promise<Response> {

@@ -2,10 +2,11 @@ package it.esteco.stickyboard;
 
 import java.util.Map;
 
-public record NoteAdded(NoteId id) {
+public record NoteAdded(Note note, int index) implements Change {
 
-    NoteRemoved undo(Map<NoteId, Note> notes) {
-        notes.remove(id);
-        return new NoteRemoved(id);
+    @Override
+    public NoteRemoved undo(Map<NoteId, Note> notes) {
+        notes.remove(note.id());
+        return new NoteRemoved(note, index);
     }
 }
