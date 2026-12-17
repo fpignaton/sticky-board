@@ -13,7 +13,7 @@ export class BoardView {
     const notes = await this.api.getNotes();
     this.views.forEach(view => view.element.remove());
     this.views.clear();
-    notes.forEach(note => this.show(note));
+    notes.forEach(note => this.addView(note));
   }
 
   private createNoteAt(event: MouseEvent): void {
@@ -21,11 +21,11 @@ export class BoardView {
       return;
     }
     const note = { id: NoteId.valueOf(crypto.randomUUID()), position: { x: event.offsetX, y: event.offsetY }, text: '' };
-    this.show(note).focus();
+    this.addView(note).focus();
     this.reloadOnFailure(this.api.add(note));
   }
 
-  private show(note: Note): NoteView {
+  private addView(note: Note): NoteView {
     const view = new NoteView(note, {
       moved: position => this.reloadOnFailure(this.api.move(note.id, position)),
       textEdited: text => this.reloadOnFailure(this.api.editText(note.id, text)),
@@ -36,9 +36,13 @@ export class BoardView {
     return view;
   }
 
-  private remove(id: NoteId): void {
+  private removeView(id: NoteId): void {
     this.views.get(id)?.element.remove();
     this.views.delete(id);
+  }
+
+  private remove(id: NoteId): void {
+    this.removeView(id);
     this.reloadOnFailure(this.api.remove(id));
   }
 
