@@ -9,3 +9,11 @@ test('a note added on the board is still there after a reload', async ({ board }
 
   await expect.poll(() => board.getNotes()).toEqual([{ x: 100, y: 100, text: 'buy milk' }]);
 });
+
+test('a removed note is gone from the board', async ({ board }) => {
+  await board.addNote({ x: 100, y: 100 });
+
+  await board.removeNote(0);
+
+  await expect.poll(() => board.getNotes()).toEqual([]);
+});
