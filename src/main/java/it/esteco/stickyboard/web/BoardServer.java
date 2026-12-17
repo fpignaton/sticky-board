@@ -24,6 +24,7 @@ public class BoardServer {
         app.delete("/api/notes/{id}", this::removeNote);
         app.put("/api/notes/{id}/position", this::moveNote);
         app.put("/api/notes/{id}/text", this::editNoteText);
+        app.post("/api/undo", this::undo);
         app.exception(UnknownNoteException.class, (exception, ctx) -> ctx.status(HttpStatus.NOT_FOUND));
         app.exception(DuplicateNoteException.class, (exception, ctx) -> ctx.status(HttpStatus.CONFLICT));
         return app;
@@ -48,6 +49,12 @@ public class BoardServer {
 
     private void editNoteText(Context ctx) {
         board.editText(getNoteId(ctx), ctx.bodyValidator(TextJson.class).get().text());
+    }
+
+    private void undo(Context ctx) {
+        board.undo()
+                .map(NoteRemovedJson::from)
+                .ifPresentOrElse(ctx::json, () -> ctx.status(HttpStatus.NO_CONTENT));
     }
 
     private NoteId getNoteId(Context ctx) {

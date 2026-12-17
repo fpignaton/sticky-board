@@ -50,6 +50,21 @@ class BoardServerTest {
     }
 
     @Test
+    void undoingAnAddedNoteAnswersThatItWasRemoved() {
+        JavalinTest.test(app, (server, client) -> {
+            client.post("/api/notes", NOTE);
+
+            assertEquals("{\"id\":\"note-1\"}", client.post("/api/undo").body().string());
+        });
+    }
+
+    @Test
+    void undoWithNothingLeftAnswersNoContent() {
+        JavalinTest.test(app, (server, client) ->
+                assertEquals(204, client.post("/api/undo").code()));
+    }
+
+    @Test
     void aNoteThatIsNotOnTheBoardIsNotFound() {
         JavalinTest.test(app, (server, client) ->
                 assertEquals(404, client.put("/api/notes/missing/text", new TextJson("anything")).code()));
