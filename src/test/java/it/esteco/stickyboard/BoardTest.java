@@ -3,6 +3,7 @@ package it.esteco.stickyboard;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -65,6 +66,29 @@ class BoardTest {
         board.add(NOTE);
 
         board.remove(ID);
+
+        assertEquals(List.of(), board.getNotes());
+    }
+
+    @Test
+    void undoingAnAddedNoteTakesItOffTheBoard() {
+        board.add(NOTE);
+
+        board.undo();
+
+        assertEquals(List.of(), board.getNotes());
+    }
+
+    @Test
+    void undoingAnAddedNoteAnswersThatItWasRemoved() {
+        board.add(NOTE);
+
+        assertEquals(Optional.of(new NoteRemoved(ID)), board.undo());
+    }
+
+    @Test
+    void undoWithNothingLeftDoesNothing() {
+        board.undo();
 
         assertEquals(List.of(), board.getNotes());
     }
